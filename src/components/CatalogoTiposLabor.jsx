@@ -104,7 +104,7 @@ export default function CatalogoTiposLabor({ onCambio }) {
         <h3 style={{ fontSize: '.85rem', color: 'var(--muted)', marginBottom: '1rem', textTransform: 'uppercase', letterSpacing: '.06em' }}>
           Agregar tipo de labor
         </h3>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '.85rem', maxWidth: 560 }}>
+        <div className="form-centro" style={{ display: 'flex', flexDirection: 'column', gap: '.85rem', maxWidth: 560 }}>
           <div>
             <label className="lbl">Nombre</label>
             <input className="inp" placeholder="Ej. Fertilización" value={form.nombre}

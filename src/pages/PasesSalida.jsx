@@ -255,7 +255,7 @@ export default function PasesSalida() {
           {cargandoCat ? (
             <div style={{ padding: '2rem', textAlign: 'center' }}><span className="spinner" /></div>
           ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', maxWidth: 700 }}>
+            <div className="form-centro" style={{ display: 'flex', flexDirection: 'column', gap: '1rem', maxWidth: 700 }}>
               {solicitudOrigen && (
                 <div style={{ background: 'var(--verde-light)', border: '1px solid var(--verde)', borderRadius: 10, padding: '.7rem .9rem', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '.75rem', fontSize: '.85rem' }}>
                   <div>

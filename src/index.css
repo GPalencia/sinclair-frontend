@@ -278,3 +278,11 @@ button.badge { cursor: pointer; text-decoration: underline dotted; text-underlin
     min-width: 0; max-width: 100%; -webkit-appearance: none; appearance: none; min-height: 2.6rem;
   }
 }
+
+/* Formularios centrados dentro de su tarjeta / página */
+.form-centro { margin-left: auto !important; margin-right: auto !important; width: 100%; }
+
+/* Fila con más personal laborado que el proyectado (Producción Finca) */
+.tbl tbody tr.fila-exceso td,
+.tbl tbody tr.fila-exceso td.celda-fija { background: #fdecec !important; }
+.tbl tbody tr.fila-exceso:hover td { background: #fadede !important; }

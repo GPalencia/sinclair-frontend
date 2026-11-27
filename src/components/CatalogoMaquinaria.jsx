@@ -97,7 +97,7 @@ export default function CatalogoMaquinaria({ onCambio }) {
         <h3 style={{ fontSize: '.85rem', color: 'var(--muted)', marginBottom: '1rem', textTransform: 'uppercase', letterSpacing: '.06em' }}>
           Agregar máquina
         </h3>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '.85rem', maxWidth: 620 }}>
+        <div className="form-centro" style={{ display: 'flex', flexDirection: 'column', gap: '.85rem', maxWidth: 620 }}>
           <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
             <div style={{ flex: 1, minWidth: 120 }}>
               <label className="lbl">Código *</label>

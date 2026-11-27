@@ -115,7 +115,7 @@ export default function CatalogoLotesCosecha({ onCambio }) {
         <h3 style={{ fontSize: '.85rem', color: 'var(--muted)', marginBottom: '1rem', textTransform: 'uppercase', letterSpacing: '.06em' }}>
           Agregar lote de cosecha (lote nuevo)
         </h3>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '.85rem', maxWidth: 560 }}>
+        <div className="form-centro" style={{ display: 'flex', flexDirection: 'column', gap: '.85rem', maxWidth: 560 }}>
           <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
             <div style={{ flex: 1, minWidth: 160 }}>
               <label className="lbl">Finca *</label>

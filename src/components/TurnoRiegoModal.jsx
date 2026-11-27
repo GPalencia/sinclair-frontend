@@ -234,7 +234,7 @@ export default function TurnoRiegoModal({ modo, inline = false, estaciones, turn
   )
 
   // Formulario dentro de la página (pestaña Registrar)
-  if (inline) return <div style={{ maxWidth: 640 }}>{cuerpo}</div>
+  if (inline) return <div className="form-centro" style={{ maxWidth: 640 }}>{cuerpo}</div>
 
   // Modal: portal al <body> para que ningún contenedor con transform/overflow lo recorte
   return createPortal(

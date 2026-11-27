@@ -155,7 +155,7 @@ export default function SolicitudesBodega() {
       </div>
 
       {tab === 'nueva' && (
-        <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '1rem', maxWidth: 760 }}>
+        <div className="card form-centro" style={{ display: 'flex', flexDirection: 'column', gap: '1rem', maxWidth: 760 }}>
           {editandoId && (
             <div style={{ fontSize: '.82rem', background: 'var(--card2)', border: '1px solid var(--border)', borderRadius: 10, padding: '.6rem .85rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '.5rem' }}>
               <span>Editando una requisición pendiente.</span>

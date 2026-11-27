@@ -64,6 +64,12 @@ function Modal({ titulo, onClose, children }) {
   )
 }
 
+// Fila en rojo suave: anduvo más personal del que pedía lo cosechado
+const excesoPersonal = (r) => {
+  const real = r.calculado?.totalPersonal, proy = r.calculado?.personalProyectado
+  return real != null && proy != null && real > proy
+}
+
 export default function ProduccionFinca() {
   const api        = useApi()
   const { toast }  = useToast()
@@ -233,6 +239,8 @@ export default function ProduccionFinca() {
       'Cajas 5KG': r.calculado?.cajas5kg ?? '',
       Empaque: r.empaque ?? '',
       'Cestas/Jornal': r.calculado?.cestasXJornal ?? '',
+      'Meta Cestas/Persona': r.calculado?.metaCestasPersona ?? '',
+      'Personal Proy. Mín.': r.calculado?.personalProyectadoMin ?? '',
       'Personal Proyectado': r.calculado?.personalProyectado ?? '',
       'Días Cosecha': r.calculado?.diasCosecha ?? '',
       Estado: r.calculado?.pendiente ? 'Pendiente' : (r.calculado?.estadoLote ?? ''),
@@ -240,7 +248,7 @@ export default function ProduccionFinca() {
     // Fila final: total de cestas y promedios de lo filtrado
     filas.push({
       Fecha: 'TOTALES / PROMEDIOS',
-      Finca: 'Cestas y Cajas = total · Peso, Rend. y Cestas/Jornal = promedio',
+      Finca: 'Cestas y Cajas = total · Peso, Rend., Cestas/Jornal y Personal Proy. = promedio',
       Lote: '', Cultivo: '', Tamaño: '', 'Personal Laborado': '',
       Cestas: resumen.cestas,
       'Peso Neto (3 cestas)': resumen.kilos ?? '',
@@ -251,7 +259,8 @@ export default function ProduccionFinca() {
       'Cajas 5KG': resumen.cajas5kg ?? '',
       Empaque: '',
       'Cestas/Jornal': resumen.cestasPorPersona ?? '',
-      'Personal Proyectado': '', 'Días Cosecha': '', Estado: '',
+      'Meta Cestas/Persona': '', 'Personal Proy. Mín.': '',
+      'Personal Proyectado': resumen.personalProyectado ?? '', 'Días Cosecha': '', Estado: '',
     })
     exportarExcel(filas, `Historial_Cosecha_${desde}_a_${hasta}`)
   }
@@ -273,6 +282,7 @@ export default function ProduccionFinca() {
     cajas4kg: suma(valores(r => r.calculado?.cajas4kg)),
     cajas5kg: suma(valores(r => r.calculado?.cajas5kg)),
     cestasPorPersona: promedio(valores(r => r.calculado?.cestasXJornal)),
+    personalProyectado: promedio(valores(r => r.calculado?.personalProyectado)),
   }
   const fmtNum = (n) => n == null ? '—' : n.toLocaleString('es-HN', { maximumFractionDigits: 2 })
 
@@ -308,7 +318,7 @@ export default function ProduccionFinca() {
           {cargandoLotes ? (
             <div style={{ padding: '2rem', textAlign: 'center' }}><span className="spinner" /></div>
           ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', maxWidth: 560 }}>
+            <div className="form-centro" style={{ display: 'flex', flexDirection: 'column', gap: '1rem', maxWidth: 720 }}>
               <div>
                 <label className="lbl">Lote *</label>
                 <select className="inp" value={form.loteCosecha} onChange={e => set('loteCosecha', e.target.value)}>
@@ -427,8 +437,17 @@ export default function ProduccionFinca() {
           {buscado && (
             <div className="card fade-up" style={{ padding: 0, overflow: 'hidden' }}>
               <div style={{ padding: '1rem 1.5rem', borderBottom: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '.75rem' }}>
-                <span style={{ fontSize: '.85rem', fontWeight: 600 }}>
+                <span style={{ fontSize: '.85rem', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '.6rem', flexWrap: 'wrap' }}>
                   {registrosFiltrados.length} registros encontrados
+                  {(() => {
+                    const n = registrosFiltrados.filter(excesoPersonal).length
+                    return n > 0 && (
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '.35rem', fontWeight: 400, color: 'var(--muted)' }}>
+                        <span style={{ width: 12, height: 12, background: '#fdecec', border: '1px solid #f1b8b8', borderRadius: 2 }} />
+                        {n} con más personal que el proyectado
+                      </span>
+                    )
+                  })()}
                 </span>
                 <button className="btn-secondary" onClick={exportarHistorial} disabled={!registrosFiltrados.length}>
                   <FileDown size={15} /> Exportar Excel
@@ -447,7 +466,8 @@ export default function ProduccionFinca() {
                   </thead>
                   <tbody>
                     {registrosFiltrados.map(r => (
-                      <tr key={r._id}>
+                      <tr key={r._id} className={excesoPersonal(r) ? 'fila-exceso' : undefined}
+                        title={excesoPersonal(r) ? `Personal laborado (${r.calculado.totalPersonal}) mayor al ${r.calculado.personalProyectadoMin != null ? 'máximo ' : ''}proyectado (${r.calculado.personalProyectado}) para lo cosechado` : undefined}>
                         <td style={{ fontVariantNumeric: 'tabular-nums', fontSize: '.8rem', color: 'var(--muted)', whiteSpace: 'nowrap' }}>
                           {fechaCorta(r.fecha)}
                         </td>
@@ -468,7 +488,13 @@ export default function ProduccionFinca() {
                         <td style={{ fontVariantNumeric: 'tabular-nums', fontSize: '.82rem' }}>{r.calculado?.cajas4kg ?? '—'}</td>
                         <td style={{ fontVariantNumeric: 'tabular-nums', fontSize: '.82rem' }}>{r.calculado?.cajas5kg ?? '—'}</td>
                         <td style={{ fontVariantNumeric: 'tabular-nums', fontSize: '.82rem' }}>{r.calculado?.cestasXJornal ?? '—'}</td>
-                        <td style={{ fontVariantNumeric: 'tabular-nums', fontSize: '.82rem' }}>{r.calculado?.personalProyectado ?? '—'}</td>
+                        <td style={{ fontVariantNumeric: 'tabular-nums', fontSize: '.82rem', whiteSpace: 'nowrap' }}
+                          title={r.calculado?.metaCestasPersona ? `Meta: ${r.calculado.metaCestasPersona} cestas por persona` : undefined}>
+                          {r.calculado?.personalProyectado == null ? '—'
+                            : r.calculado.personalProyectadoMin != null ? `${r.calculado.personalProyectadoMin} – ${r.calculado.personalProyectado}`
+                            : r.calculado.personalProyectado}
+                          {r.calculado?.metaCestasPersona && <div style={{ fontSize: '.66rem', color: 'var(--muted)' }}>meta {r.calculado.metaCestasPersona}</div>}
+                        </td>
                         <td style={{ textAlign: 'center', fontVariantNumeric: 'tabular-nums', fontSize: '.82rem' }}>{r.calculado?.diasCosecha ?? '—'}</td>
                         <td>
                           {r.calculado?.pendiente ? (
@@ -479,7 +505,7 @@ export default function ProduccionFinca() {
                             </span>
                           )}
                         </td>
-                        <td style={{ position: 'sticky', right: 0, background: 'var(--card)', boxShadow: '-4px 0 6px -4px rgba(0,0,0,.15)' }}>
+                        <td className="celda-fija" style={{ position: 'sticky', right: 0, background: 'var(--card)', boxShadow: '-4px 0 6px -4px rgba(0,0,0,.15)' }}>
                           <div style={{ display: 'flex', gap: '.25rem' }}>
                             <button className="btn-ghost" style={{ padding: '.35rem .6rem' }} onClick={() => abrirEditar(r)} title="Editar registro">
                               <Pencil size={14} />
@@ -524,7 +550,11 @@ export default function ProduccionFinca() {
                           <div style={{ fontSize: '.62rem', color: 'var(--muted)' }}>PROM.</div>
                           {fmtNum(resumen.cestasPorPersona)}
                         </td>
-                        <td colSpan={3} />
+                        <td style={{ fontVariantNumeric: 'tabular-nums', fontSize: '.85rem' }}>
+                          <div style={{ fontSize: '.62rem', color: 'var(--muted)' }}>PROM.</div>
+                          {fmtNum(resumen.personalProyectado)}
+                        </td>
+                        <td colSpan={2} />
                         <td style={{ position: 'sticky', right: 0, background: 'var(--card2)', boxShadow: '-4px 0 6px -4px rgba(0,0,0,.15)' }} />
                       </tr>
                     </tfoot>

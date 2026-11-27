@@ -173,7 +173,7 @@ function PanelLotesSembrados({ onCambio }) {
         <h3 style={{ fontSize: '.85rem', color: 'var(--muted)', marginBottom: '1rem', textTransform: 'uppercase', letterSpacing: '.06em' }}>
           Agregar lote sembrado
         </h3>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '.85rem', maxWidth: 560 }}>
+        <div className="form-centro" style={{ display: 'flex', flexDirection: 'column', gap: '.85rem', maxWidth: 560 }}>
           <div>
             <label className="lbl">Lote sembrado *</label>
             <input className="inp" placeholder="Ej. Finca 7 de Mayo Lote 6" value={form.loteSembrado}

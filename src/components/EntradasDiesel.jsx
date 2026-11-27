@@ -125,7 +125,7 @@ export default function EntradasDiesel({ onCambio }) {
             Si cambias el precio o el descuento, se recalcula el costo de los despachos que salieron de esta entrada.
           </p>
         )}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '.85rem', maxWidth: 640 }}>
+        <div className="form-centro" style={{ display: 'flex', flexDirection: 'column', gap: '.85rem', maxWidth: 640 }}>
           <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
             <div style={{ flex: 1, minWidth: 160 }}>
               <label className="lbl">Fecha</label>

@@ -254,7 +254,7 @@ export default function LaboresCulturales() {
           {cargandoCat ? (
             <div style={{ padding: '2rem', textAlign: 'center' }}><span className="spinner" /></div>
           ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', maxWidth: 560 }}>
+            <div className="form-centro" style={{ display: 'flex', flexDirection: 'column', gap: '1rem', maxWidth: 720 }}>
               <div>
                 <label className="lbl">Lote *</label>
                 <ComboboxBuscable

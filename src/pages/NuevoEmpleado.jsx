@@ -44,7 +44,7 @@ export default function NuevoEmpleado() {
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', maxWidth: 520 }}>
+    <div className="form-centro" style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', maxWidth: 520 }}>
 
       {/* Encabezado */}
       <div className="fade-up" style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
