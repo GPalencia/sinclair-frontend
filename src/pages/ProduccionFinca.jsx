@@ -1,6 +1,7 @@
 // src/pages/ProduccionFinca.jsx
 import { useState, useEffect } from 'react'
 import { ClipboardList, FileDown, Layers, Pencil, RefreshCcw, Save, Search, Trash2, Warehouse } from 'lucide-react'
+import KpiPersonalCosecha from '../components/KpiPersonalCosecha'
 import { useApi } from '../hooks/useApi'
 import { useToast } from '../hooks/useToast'
 import { useAuth } from '../context/AuthContext'
@@ -245,7 +246,6 @@ export default function ProduccionFinca() {
       Empaque: r.empaque ?? '',
       'Cestas/Jornal': r.calculado?.cestasXJornal ?? '',
       'Meta Cestas/Persona': r.calculado?.metaCestasPersona ?? '',
-      'Personal Proy. Mín.': r.calculado?.personalProyectadoMin ?? '',
       'Personal Proyectado': r.calculado?.personalProyectado ?? '',
       'Días Cosecha': r.calculado?.diasCosecha ?? '',
       Estado: r.calculado?.pendiente ? 'Pendiente' : (r.calculado?.estadoLote ?? ''),
@@ -253,8 +253,8 @@ export default function ProduccionFinca() {
     // Fila final: total de cestas y promedios de lo filtrado
     filas.push({
       Fecha: 'TOTALES / PROMEDIOS',
-      Finca: 'Cestas y Cajas = total · Peso, Rend., Cestas/Jornal y Personal Proy. = promedio',
-      Lote: '', Cultivo: '', Tamaño: '', 'Personal Laborado': '',
+      Finca: 'Cestas y Cajas = total · Personal, Peso, Rend., Cestas/Jornal y Personal Proy. = promedio',
+      Lote: '', Cultivo: '', Tamaño: '', 'Personal Laborado': resumen.personalReal ?? '',
       Cestas: resumen.cestas,
       'Peso Neto (3 cestas)': resumen.kilos ?? '',
       'Peso x Cesta': '',
@@ -264,7 +264,7 @@ export default function ProduccionFinca() {
       'Cajas 5KG': resumen.cajas5kg ?? '',
       Empaque: '',
       'Cestas/Jornal': resumen.cestasPorPersona ?? '',
-      'Meta Cestas/Persona': '', 'Personal Proy. Mín.': '',
+      'Meta Cestas/Persona': '',
       'Personal Proyectado': resumen.personalProyectado ?? '', 'Días Cosecha': '', Estado: '',
     })
     exportarExcel(filas, `Historial_Cosecha_${desde}_a_${hasta}`)
@@ -288,6 +288,7 @@ export default function ProduccionFinca() {
     cajas5kg: suma(valores(r => r.calculado?.cajas5kg)),
     cestasPorPersona: promedio(valores(r => r.calculado?.cestasXJornal)),
     personalProyectado: promedio(valores(r => r.calculado?.personalProyectado)),
+    personalReal: promedio(valores(r => r.calculado?.totalPersonal)),
   }
   const fmtNum = (n) => n == null ? '—' : n.toLocaleString('es-HN', { maximumFractionDigits: 2 })
 
@@ -472,7 +473,7 @@ export default function ProduccionFinca() {
                   <tbody>
                     {registrosFiltrados.map(r => (
                       <tr key={r._id} className={excesoPersonal(r) ? 'fila-exceso' : undefined}
-                        title={excesoPersonal(r) ? `Personal laborado (${r.calculado.totalPersonal}) mayor al ${r.calculado.personalProyectadoMin != null ? 'máximo ' : ''}proyectado (${r.calculado.personalProyectado}) para lo cosechado` : undefined}>
+                        title={excesoPersonal(r) ? `Personal laborado (${r.calculado.totalPersonal}) mayor al proyectado (${r.calculado.personalProyectado}) para lo cosechado` : undefined}>
                         <td style={{ fontVariantNumeric: 'tabular-nums', fontSize: '.8rem', color: 'var(--muted)', whiteSpace: 'nowrap' }}>
                           {fechaCorta(r.fecha)}
                         </td>
@@ -500,9 +501,8 @@ export default function ProduccionFinca() {
                         <td style={{ fontVariantNumeric: 'tabular-nums', fontSize: '.82rem', whiteSpace: 'nowrap' }}
                           title={r.calculado?.metaCestasPersona ? `Meta: ${r.calculado.metaCestasPersona} cestas por persona` : undefined}>
                           {r.calculado?.personalProyectado == null ? '—'
-                            : r.calculado.personalProyectadoMin != null ? `${r.calculado.personalProyectadoMin} – ${r.calculado.personalProyectado}`
                             : r.calculado.personalProyectado}
-                          {r.calculado?.metaCestasPersona && <div style={{ fontSize: '.66rem', color: 'var(--muted)' }}>meta {r.calculado.metaCestasPersona}</div>}
+                          {r.calculado?.metaCestasPersona && <div style={{ fontSize: '.66rem', color: 'var(--muted)' }}>meta {r.calculado.metaCestasPersona} cestas/pers.</div>}
                         </td>
                         <td style={{ textAlign: 'center', fontVariantNumeric: 'tabular-nums', fontSize: '.82rem' }}>{r.calculado?.diasCosecha ?? '—'}</td>
                         <td>
@@ -532,8 +532,12 @@ export default function ProduccionFinca() {
                   {registrosFiltrados.length > 0 && (
                     <tfoot>
                       <tr style={{ background: 'var(--card2)', borderTop: '2px solid var(--border)', fontWeight: 700 }}>
-                        <td colSpan={MOSTRAR_CULTIVO ? 5 : 3} style={{ fontSize: '.78rem', textTransform: 'uppercase', letterSpacing: '.05em', color: 'var(--muted)' }}>
+                        <td colSpan={MOSTRAR_CULTIVO ? 4 : 2} style={{ fontSize: '.78rem', textTransform: 'uppercase', letterSpacing: '.05em', color: 'var(--muted)' }}>
                           Totales / promedios ({registrosFiltrados.length} registros)
+                        </td>
+                        <td style={{ textAlign: 'center', fontVariantNumeric: 'tabular-nums', fontSize: '.85rem' }}>
+                          <div style={{ fontSize: '.62rem', color: 'var(--muted)' }}>PROM.</div>
+                          {fmtNum(resumen.personalReal)}
                         </td>
                         <td style={{ textAlign: 'center', fontVariantNumeric: 'tabular-nums', fontSize: '.85rem' }}>
                           <div style={{ fontSize: '.62rem', color: 'var(--muted)' }}>TOTAL</div>
@@ -571,6 +575,9 @@ export default function ProduccionFinca() {
                 </table>
               </div>
             </div>
+          )}
+          {registrosFiltrados.length > 0 && (
+            <KpiPersonalCosecha registros={registrosFiltrados} />
           )}
         </>
       )}
