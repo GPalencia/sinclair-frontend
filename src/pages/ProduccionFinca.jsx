@@ -66,6 +66,8 @@ function Modal({ titulo, onClose, children }) {
 
 // Columnas de cajas ocultas en el historial por ahora (en el Excel sí salen). Poner true para mostrarlas.
 const MOSTRAR_CAJAS = false
+// Cultivo y Tamaño (Invernadero) también ocultos en el historial; en el Excel sí salen.
+const MOSTRAR_CULTIVO = false
 
 // Fila en rojo suave: anduvo más personal del que pedía lo cosechado
 const excesoPersonal = (r) => {
@@ -460,7 +462,7 @@ export default function ProduccionFinca() {
                 <table className="tbl">
                   <thead>
                     <tr>
-                      <th>Fecha</th><th>Finca / Lote</th><th>Cultivo</th><th>Tamaño</th><th>Personal Laborado</th>
+                      <th>Fecha</th><th>Finca / Lote</th>{MOSTRAR_CULTIVO && <><th>Cultivo</th><th>Tamaño</th></>}<th>Personal Laborado</th>
                       <th>Cestas</th><th>Empaque</th><th>Peso Neto</th><th>Peso x Cesta</th><th>Rendimiento</th>
                       {MOSTRAR_CAJAS && <><th>Cajas 7kg</th><th>Cajas 4kg</th><th>Cajas 5kg</th></>}
                       <th>Cestas/Jornal</th><th>Personal Proy.</th><th>Días Cosecha</th><th>Estado</th>
@@ -477,8 +479,10 @@ export default function ProduccionFinca() {
                         <td style={{ fontWeight: 500, whiteSpace: 'nowrap' }}>
                           {r.loteCosecha?.finca} — {r.loteCosecha?.lote}
                         </td>
-                        <td style={{ fontSize: '.82rem', color: 'var(--muted)' }}>{r.cultivo?.nombre || '—'}</td>
-                        <td style={{ fontSize: '.82rem', color: 'var(--muted)' }}>{r.tamano || '—'}</td>
+                        {MOSTRAR_CULTIVO && <>
+                          <td style={{ fontSize: '.82rem', color: 'var(--muted)' }}>{r.cultivo?.nombre || '—'}</td>
+                          <td style={{ fontSize: '.82rem', color: 'var(--muted)' }}>{r.tamano || '—'}</td>
+                        </>}
                         <td style={{ textAlign: 'center' }}>{r.calculado?.totalPersonal ?? '—'}</td>
                         <td style={{ textAlign: 'center' }}>{r.cestas ?? '—'}</td>
                         <td style={{ textAlign: 'center' }}>{r.empaque ?? '—'}</td>
@@ -528,7 +532,7 @@ export default function ProduccionFinca() {
                   {registrosFiltrados.length > 0 && (
                     <tfoot>
                       <tr style={{ background: 'var(--card2)', borderTop: '2px solid var(--border)', fontWeight: 700 }}>
-                        <td colSpan={5} style={{ fontSize: '.78rem', textTransform: 'uppercase', letterSpacing: '.05em', color: 'var(--muted)' }}>
+                        <td colSpan={MOSTRAR_CULTIVO ? 5 : 3} style={{ fontSize: '.78rem', textTransform: 'uppercase', letterSpacing: '.05em', color: 'var(--muted)' }}>
                           Totales / promedios ({registrosFiltrados.length} registros)
                         </td>
                         <td style={{ textAlign: 'center', fontVariantNumeric: 'tabular-nums', fontSize: '.85rem' }}>
