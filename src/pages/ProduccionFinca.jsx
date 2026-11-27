@@ -64,6 +64,9 @@ function Modal({ titulo, onClose, children }) {
   )
 }
 
+// Columnas de cajas ocultas en el historial por ahora (en el Excel sí salen). Poner true para mostrarlas.
+const MOSTRAR_CAJAS = false
+
 // Fila en rojo suave: anduvo más personal del que pedía lo cosechado
 const excesoPersonal = (r) => {
   const real = r.calculado?.totalPersonal, proy = r.calculado?.personalProyectado
@@ -459,7 +462,7 @@ export default function ProduccionFinca() {
                     <tr>
                       <th>Fecha</th><th>Finca / Lote</th><th>Cultivo</th><th>Tamaño</th><th>Personal Laborado</th>
                       <th>Cestas</th><th>Empaque</th><th>Peso Neto</th><th>Peso x Cesta</th><th>Rendimiento</th>
-                      <th>Cajas 7kg</th><th>Cajas 4kg</th><th>Cajas 5kg</th>
+                      {MOSTRAR_CAJAS && <><th>Cajas 7kg</th><th>Cajas 4kg</th><th>Cajas 5kg</th></>}
                       <th>Cestas/Jornal</th><th>Personal Proy.</th><th>Días Cosecha</th><th>Estado</th>
                       <th style={{ position: 'sticky', right: 0, background: 'var(--card2)', boxShadow: '-4px 0 6px -4px rgba(0,0,0,.15)' }}></th>
                     </tr>
@@ -484,9 +487,11 @@ export default function ProduccionFinca() {
                         <td style={{ fontVariantNumeric: 'tabular-nums', fontSize: '.82rem' }} title={r.calculado?.rendOrigen === 'manual' ? 'Escrito a mano (el registro no tiene peso)' : 'Peso x cesta ÷ 15.4'}>
                           {r.calculado?.rendimiento ?? '—'}{r.calculado?.rendOrigen === 'manual' && <span style={{ color: 'var(--muted2)' }}>*</span>}
                         </td>
+                        {MOSTRAR_CAJAS && <>
                         <td style={{ fontVariantNumeric: 'tabular-nums', fontSize: '.82rem', fontWeight: 600 }}>{r.calculado?.cajas7kg ?? '—'}</td>
                         <td style={{ fontVariantNumeric: 'tabular-nums', fontSize: '.82rem' }}>{r.calculado?.cajas4kg ?? '—'}</td>
                         <td style={{ fontVariantNumeric: 'tabular-nums', fontSize: '.82rem' }}>{r.calculado?.cajas5kg ?? '—'}</td>
+                        </>}
                         <td style={{ fontVariantNumeric: 'tabular-nums', fontSize: '.82rem' }}>{r.calculado?.cestasXJornal ?? '—'}</td>
                         <td style={{ fontVariantNumeric: 'tabular-nums', fontSize: '.82rem', whiteSpace: 'nowrap' }}
                           title={r.calculado?.metaCestasPersona ? `Meta: ${r.calculado.metaCestasPersona} cestas por persona` : undefined}>
@@ -540,7 +545,7 @@ export default function ProduccionFinca() {
                           <div style={{ fontSize: '.62rem', color: 'var(--muted)' }}>PROM.</div>
                           {fmtNum(resumen.rend)}
                         </td>
-                        {['cajas7kg', 'cajas4kg', 'cajas5kg'].map(k => (
+                        {MOSTRAR_CAJAS && ['cajas7kg', 'cajas4kg', 'cajas5kg'].map(k => (
                           <td key={k} style={{ fontVariantNumeric: 'tabular-nums', fontSize: '.85rem' }}>
                             <div style={{ fontSize: '.62rem', color: 'var(--muted)' }}>TOTAL</div>
                             {fmtNum(resumen[k])}
