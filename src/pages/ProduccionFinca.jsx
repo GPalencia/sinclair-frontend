@@ -33,7 +33,7 @@ function hoy() { return hoyLocal() }
 
 const FORM_VACIO = {
   loteCosecha: '', fecha: hoy(), jornales: '', caporales: '', cestas: '', totalKilos: '', rendAproximado: '',
-  cultivo: '', tamano: '', empaque: '',
+  cultivo: '', tamano: '', empaque: '', presentacionKg: '',
 }
 
 const COLOR_ESTADO = {
@@ -69,6 +69,23 @@ function Modal({ titulo, onClose, children }) {
 const MOSTRAR_CAJAS = false
 // Cultivo y Tamaño (Invernadero) también ocultos en el historial; en el Excel sí salen.
 const MOSTRAR_CULTIVO = false
+
+const ORIGEN_REND = { calculado: 'Peso', empaque: 'Empaque', manual: 'Manual' }
+
+// Presentación de las cajas del empaque. '' = 7 kg. Si un día se empacó en dos
+// presentaciones (cargado por seed) viene un promedio, ej. 5.6, y se muestra como "Mixto".
+function SelectPresentacion({ value, onChange }) {
+  const v = value === '' || value == null ? '' : String(value)
+  const mixto = v !== '' && !['7', '5', '4'].includes(v)
+  return (
+    <select className="inp" value={v === '7' ? '' : v} onChange={e => onChange(e.target.value)}>
+      <option value="">7 kg</option>
+      <option value="5">5 kg</option>
+      <option value="4">4 kg</option>
+      {mixto && <option value={v}>Mixto ({Number(v).toFixed(1)} kg prom.)</option>}
+    </select>
+  )
+}
 
 // Fila en rojo suave: anduvo más personal del que pedía lo cosechado
 const excesoPersonal = (r) => {
@@ -148,6 +165,7 @@ export default function ProduccionFinca() {
         cultivo: form.cultivo || null,
         tamano: form.tamano,
         empaque: form.empaque === '' ? null : Number(form.empaque),
+        presentacionKg: form.presentacionKg === '' ? null : Number(form.presentacionKg),
       })
       if (!res?.ok) return toast(res?.mensaje || 'Error al guardar', 'error')
       toast('Cosecha registrada', 'ok')
@@ -163,7 +181,7 @@ export default function ProduccionFinca() {
       fecha: fechaInput(r.fecha),
       cestas: r.cestas ?? '', totalKilos: r.totalKilos ?? '', rendAproximado: r.rendAproximado ?? '',
       jornales: r.jornales ?? '', caporales: r.caporales ?? '',
-      cultivo: r.cultivo?._id || '', tamano: r.tamano || '', empaque: r.empaque ?? '',
+      cultivo: r.cultivo?._id || '', tamano: r.tamano || '', empaque: r.empaque ?? '', presentacionKg: r.presentacionKg ?? '',
     })
     setModalEditar(r)
   }
@@ -182,6 +200,7 @@ export default function ProduccionFinca() {
         cultivo: formEditar.cultivo || null,
         tamano: formEditar.tamano,
         empaque: formEditar.empaque === '' ? null : Number(formEditar.empaque),
+        presentacionKg: formEditar.presentacionKg === '' ? null : Number(formEditar.presentacionKg),
       })
       if (!res?.ok) return toast(res?.mensaje || 'Error al actualizar', 'error')
       toast('Registro actualizado', 'ok')
@@ -240,10 +259,13 @@ export default function ProduccionFinca() {
       'Peso Neto (3 cestas)': r.totalKilos ?? '',
       'Peso x Cesta': r.calculado?.pesoXCesta ?? '',
       'Rend. Aproximado': r.calculado?.rendimiento ?? '',
+      'Origen Rend.': ORIGEN_REND[r.calculado?.rendOrigen] || '',
       'Cajas 7KG': r.calculado?.cajas7kg ?? '',
       'Cajas 4KG': r.calculado?.cajas4kg ?? '',
       'Cajas 5KG': r.calculado?.cajas5kg ?? '',
       Empaque: r.empaque ?? '',
+      'Presentación (kg)': r.empaque != null ? (r.presentacionKg || 7) : '',
+      'Empaque eq. 7kg': r.calculado?.empaque7kg ?? '',
       'Cestas/Jornal': r.calculado?.cestasXJornal ?? '',
       'Meta Cestas/Persona': r.calculado?.metaCestasPersona ?? '',
       'Personal Proyectado': r.calculado?.personalProyectado ?? '',
@@ -388,6 +410,10 @@ export default function ProduccionFinca() {
                   <label className="lbl">Empaque</label>
                   <input className="inp" type="number" min="0" value={form.empaque} onChange={e => set('empaque', e.target.value)} />
                 </div>
+                <div style={{ flex: 1, minWidth: 140 }}>
+                  <label className="lbl">Presentación</label>
+                  <SelectPresentacion value={form.presentacionKg} onChange={v => set('presentacionKg', v)} />
+                </div>
               </div>
 
               <button className="btn-primary" style={{ justifyContent: 'center', marginTop: '.5rem' }}
@@ -489,8 +515,10 @@ export default function ProduccionFinca() {
                         <td style={{ textAlign: 'center' }}>{r.empaque ?? '—'}</td>
                         <td style={{ fontVariantNumeric: 'tabular-nums', fontSize: '.82rem' }}>{r.totalKilos ?? '—'}</td>
                         <td style={{ fontVariantNumeric: 'tabular-nums', fontSize: '.82rem' }}>{r.calculado?.pesoXCesta ?? '—'}</td>
-                        <td style={{ fontVariantNumeric: 'tabular-nums', fontSize: '.82rem' }} title={r.calculado?.rendOrigen === 'manual' ? 'Escrito a mano (el registro no tiene peso)' : 'Peso x cesta ÷ 15.4'}>
+                        <td style={{ fontVariantNumeric: 'tabular-nums', fontSize: '.82rem' }} title={r.calculado?.rendOrigen === 'manual' ? 'Escrito a mano (el registro no tiene peso)'
+                            : r.calculado?.rendOrigen === 'empaque' ? `Por empaque: ${r.calculado.empaque7kg} cajas de 7 kg ÷ ${r.cestas} cestas (sin peso)` : 'Peso x cesta ÷ 15.4'}>
                           {r.calculado?.rendimiento ?? '—'}{r.calculado?.rendOrigen === 'manual' && <span style={{ color: 'var(--muted2)' }}>*</span>}
+                          {r.calculado?.rendOrigen === 'empaque' && <div style={{ fontSize: '.66rem', color: 'var(--muted)' }}>por empaque</div>}
                         </td>
                         {MOSTRAR_CAJAS && <>
                         <td style={{ fontVariantNumeric: 'tabular-nums', fontSize: '.82rem', fontWeight: 600 }}>{r.calculado?.cajas7kg ?? '—'}</td>
@@ -653,6 +681,10 @@ export default function ProduccionFinca() {
                 <label className="lbl">Empaque</label>
                 <input className="inp" type="number" min="0" value={formEditar.empaque}
                   onChange={e => setFormEditar(p => ({ ...p, empaque: e.target.value }))} />
+              </div>
+              <div style={{ flex: 1, minWidth: 120 }}>
+                <label className="lbl">Presentación</label>
+                <SelectPresentacion value={formEditar.presentacionKg} onChange={v => setFormEditar(p => ({ ...p, presentacionKg: v }))} />
               </div>
             </div>
             <div style={{ display: 'flex', gap: '.75rem', marginTop: '.5rem', flexWrap: 'wrap' }}>
